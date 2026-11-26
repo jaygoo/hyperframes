@@ -83,6 +83,19 @@ git push -u origin main workbench
 
 改名后 `origin/main` 指向自己仓库的 `main`，它始终跟随官方，所以提交钩子的基准不受影响。同步步骤里的 `git fetch origin`、`origin/main` 相应改为 `upstream`，并在快进 `main` 之后多一步 `git push origin main`。
 
+## 构建并同步到视频工作台
+
+```bash
+# 在 video-workbench 目录
+npm run sync:hf:build   # 先全量构建再同步
+npm run sync:hf         # 只同步已有的构建产物
+npm run build:main && npm run smoke:hf -- <工程目录>   # 冒烟：version、check、render
+```
+
+- 同步脚本会把 `packages/cli` 的 `bin/`、`dist/` 和三个 Skills 拷到 `video-workbench/runtime`，并写 `BUILD_INFO.json` 记下提交号。
+- 全量构建在 Windows、bun 1.4.5、Node v26.12.1 下实测约 196 秒，只有警告。
+- 构建时带 `VITE_HYPERFRAMES_NO_TELEMETRY=1`，同步脚本的 `--build` 已自动加上。
+
 ## 同步记录
 
 每次同步上游后在这里加一行。
