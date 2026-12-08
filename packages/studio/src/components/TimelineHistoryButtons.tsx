@@ -3,6 +3,7 @@ import { RotateCcw, RotateCw } from "../icons/SystemIcons";
 import { trackStudioEvent } from "../utils/studioTelemetry";
 import { historyTooltipLabel } from "../utils/studioHelpers";
 import { flatDisabled, flatIdle } from "./timelineToolbarStyles";
+import { useT } from "../i18n";
 import { Tooltip } from "./ui";
 
 interface HistoryButtonProps {
@@ -13,13 +14,16 @@ interface HistoryButtonProps {
 }
 
 function HistoryButton({ action, can, label, onClick }: HistoryButtonProps) {
+  const t = useT();
   const Icon = action === "undo" ? RotateCcw : RotateCw;
   const enabled = Boolean(onClick) && can;
+  // 用 useT 拼文案，保证与 I18nProvider 语言一致（模块级 translate 可能仍停在英文）。
+  const tip = historyTooltipLabel(action, label, t);
   return (
-    <Tooltip label={historyTooltipLabel(action, label)}>
+    <Tooltip label={tip}>
       <button
         type="button"
-        aria-label={action === "undo" ? "Undo" : "Redo"}
+        aria-label={action === "undo" ? t("history.undoAria") : t("history.redoAria")}
         disabled={!enabled}
         className={enabled ? flatIdle : flatDisabled}
         onClick={() => {

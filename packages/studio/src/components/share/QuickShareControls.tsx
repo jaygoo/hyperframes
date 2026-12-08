@@ -1,4 +1,5 @@
 import type { LocalShareSnapshot } from "@hyperframes/studio-server";
+import { useT } from "../../i18n";
 import { Button } from "../ui";
 import { ShareAudience } from "./ShareAudience";
 import { Link, ArrowUpRight } from "@phosphor-icons/react";
@@ -9,22 +10,21 @@ export function ShareSettings({ model, snapshot }: Props) {
   return <ShareAudience model={model} snapshot={snapshot} />;
 }
 export function ShareNotices({ model, snapshot }: Props) {
+  const t = useT();
   const { share } = snapshot;
   const messages = [
-    model.audience === "invite" ? "Add people from Manage sharing after creating the link." : null,
+    model.audience === "invite" ? t("share.inviteAfterLink") : null,
     share.changed
-      ? "Local changes aren’t shared yet. Update the shared version when you’re ready."
+      ? t("share.localNotShared")
       : share.changed === null
-        ? "Changes after your last upload aren’t shared automatically. Update to share the current project."
+        ? t("share.autoNotShared")
         : null,
-    share.state === "link_off" ? "The link is off. Updating the video keeps it off." : null,
+    share.state === "link_off" ? t("share.linkOffNote") : null,
     share.state === "processing" && !model.busy && snapshot.job?.state !== "failed"
-      ? "The shared video is still being prepared. Reopen sharing to check its status."
+      ? t("share.processingNote")
       : null,
-    share.state === "unavailable" ? "Sharing is paused. Open Manage sharing for details." : null,
-    !snapshot.versionSharing && share.state === "not_shared"
-      ? "Sharing isn’t available for this account yet."
-      : null,
+    share.state === "unavailable" ? t("share.unavailableNote") : null,
+    !snapshot.versionSharing && share.state === "not_shared" ? t("share.accountNotReady") : null,
   ];
   return (
     <>
@@ -42,6 +42,7 @@ export function ShareNotices({ model, snapshot }: Props) {
   );
 }
 export function ShareActions({ model, snapshot, url }: Props & { url: string | null }) {
+  const t = useT();
   if (snapshot.share.state === "not_shared")
     return <CreateShare model={model} snapshot={snapshot} />;
   return (
@@ -56,8 +57,8 @@ export function ShareActions({ model, snapshot, url }: Props & { url: string | n
         >
           {(snapshot.job?.state === "failed" || snapshot.share.state === "failed") &&
           snapshot.share.hasReadyVersion === false
-            ? "Create share link"
-            : "Update shared version"}
+            ? t("share.createLink")
+            : t("share.updateShared")}
         </Button>
       ) : null}
       <ManageShare model={model} snapshot={snapshot} url={url} />
@@ -65,15 +66,13 @@ export function ShareActions({ model, snapshot, url }: Props & { url: string | n
   );
 }
 function CreateShare({ model, snapshot }: Props) {
+  const t = useT();
   const space = snapshot.spaces.find((item) => item.id === model.spaceId);
   const canCreate = snapshot.versionSharing && space?.canCreate && model.audience !== "";
   return (
     <>
       {!space || !space.canCreate ? (
-        <p className="text-step-11 text-text-3">
-          Sharing isn’t available in the workspace selected at sign-in. Sign in with an accessible
-          workspace to continue.
-        </p>
+        <p className="text-step-11 text-text-3">{t("share.workspaceBlocked")}</p>
       ) : null}
       <Button
         variant="primary"
@@ -89,17 +88,18 @@ function CreateShare({ model, snapshot }: Props) {
             });
         }}
       >
-        Create share link
+        {t("share.createLink")}
       </Button>
     </>
   );
 }
 function CopyShare({ model, snapshot, url }: Props & { url: string }) {
+  const t = useT();
   const label = model.copied
-    ? "Copied"
+    ? t("share.copied")
     : snapshot.share.changed !== false
-      ? "Copy current shared link"
-      : "Copy link";
+      ? t("share.copyCurrentLink")
+      : t("share.copyLink");
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-xl border border-border p-2.5">
       <span
@@ -121,6 +121,7 @@ function CopyShare({ model, snapshot, url }: Props & { url: string }) {
   );
 }
 function ManageShare({ model, snapshot, url }: Props & { url: string | null }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
       {model.audience && model.audience !== snapshot.share.audience ? (
@@ -132,12 +133,12 @@ function ManageShare({ model, snapshot, url }: Props & { url: string | null }) {
             if (model.audience) void model.run({ action: "access", audience: model.audience });
           }}
         >
-          Save access
+          {t("share.saveAccess")}
         </Button>
       ) : null}
       {snapshot.share.state === "link_off" ? (
         <Button disabled={model.busy} onClick={() => void model.run({ action: "on" })}>
-          Turn link on
+          {t("share.turnLinkOn")}
         </Button>
       ) : null}
       {url ? (
@@ -147,7 +148,7 @@ function ManageShare({ model, snapshot, url }: Props & { url: string | null }) {
           disabled={model.busy}
           onClick={() => void model.run({ action: "off" })}
         >
-          Turn link off
+          {t("share.turnLinkOff")}
         </Button>
       ) : null}
     </div>
@@ -155,16 +156,14 @@ function ManageShare({ model, snapshot, url }: Props & { url: string | null }) {
 }
 
 export function ShareSourceStatus({ model, snapshot }: Props) {
+  const t = useT();
   const last = snapshot.job?.result;
   const recover = snapshot.job?.error?.code === "source_unavailable";
-  let message = "Video only unless you choose to include project files.";
-  if (last?.source === "video_only")
-    message = "Last Studio upload: video only. Project files weren’t included.";
+  let message = t("share.videoOnlyDefault");
+  if (last?.source === "video_only") message = t("share.uploadVideoOnly");
   if (last?.source === "ready")
     message =
-      last.state === "ready"
-        ? "Last Studio upload: project files included."
-        : "Project files are ready; sharing is still processing.";
+      last.state === "ready" ? t("share.uploadWithSource") : t("share.sourceReadyProcessing");
   return (
     <>
       <label className="flex items-start gap-2 text-step-12 text-text-3">
@@ -178,11 +177,8 @@ export function ShareSourceStatus({ model, snapshot }: Props) {
           }}
         />
         <span>
-          Include editable project files
-          <span className="block text-step-11">
-            Uploads portable project files, including unused and Git-ignored files. Review your
-            folder and .hyperframesignore before sharing.
-          </span>
+          {t("share.includeSource")}
+          <span className="block text-step-11">{t("share.includeSourceDetail")}</span>
         </span>
       </label>
       <p className="text-step-11 text-text-3">{message}</p>
@@ -195,7 +191,7 @@ export function ShareSourceStatus({ model, snapshot }: Props) {
             void model.run({ action: "update", videoOnly: true, includeSource: false })
           }
         >
-          Retry with video only
+          {t("share.retryVideoOnly")}
         </Button>
       ) : null}
     </>
@@ -203,6 +199,7 @@ export function ShareSourceStatus({ model, snapshot }: Props) {
 }
 
 export function ShareLogin({ model }: { model: QuickShareModel }) {
+  const t = useT();
   if (
     !model.errorCode ||
     ![
@@ -222,11 +219,10 @@ export function ShareLogin({ model }: { model: QuickShareModel }) {
         disabled={model.busy}
         onClick={() => void model.run({ action: "login" })}
       >
-        Sign in
+        {t("share.signIn")}
       </Button>
       <p className="text-step-11 text-text-3">
-        Or run <code>hyperframes auth login</code> in your terminal, then return to Studio. Sharing
-        reconnects automatically.
+        {t("share.loginCliBefore")} <code>hyperframes auth login</code> {t("share.loginCliAfter")}
       </p>
     </>
   );
@@ -241,6 +237,7 @@ function isPricingPage(link: string): boolean {
 }
 
 export function SharePlan({ model, snapshot }: Props) {
+  const t = useT();
   const space = snapshot.spaces.find((item) => item.id === model.spaceId);
   const upgrade = space?.upgradeUrl;
   const allowed = upgrade !== undefined && upgrade !== null && isPricingPage(upgrade);
@@ -248,7 +245,7 @@ export function SharePlan({ model, snapshot }: Props) {
     <div className="flex flex-wrap items-center justify-between gap-2 text-step-12">
       {space && space.limit !== null && space.used !== null ? (
         <span className="text-text-3 tabular-nums">
-          {space.used} of {space.limit} free share links used
+          {t("share.freeLinksUsed", { used: space.used, limit: space.limit })}
         </span>
       ) : null}
       {space?.plan === "free" && allowed ? (
@@ -267,7 +264,7 @@ export function SharePlan({ model, snapshot }: Props) {
           rel="noreferrer"
           className="inline-flex h-8 items-center gap-1 rounded-full px-2 font-semibold text-accent hover:bg-hover"
         >
-          Upgrade to Pro
+          {t("share.upgradePro")}
           <ArrowUpRight size={13} aria-hidden="true" />
         </a>
       ) : null}

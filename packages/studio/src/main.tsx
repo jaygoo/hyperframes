@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { IconContext } from "@phosphor-icons/react";
 import { StudioApp } from "./App";
+import { I18nProvider } from "./i18n";
 import { ShowThemeToggle } from "./components/ThemeToggle";
 import { StudioErrorBoundary } from "./components/StudioErrorBoundary";
 import { readIconTokens } from "./styles/iconTokens";
@@ -117,11 +118,13 @@ void dropServiceWorkers().then(() =>
       {/* One icon size and weight for the whole app, taken from the theme file.
         Icons that pass their own size or weight still win. */}
       <IconContext.Provider value={readIconTokens()}>
-        <StudioErrorBoundary>
-          <ShowThemeToggle.Provider value>
-            <StudioApp />
-          </ShowThemeToggle.Provider>
-        </StudioErrorBoundary>
+        <I18nProvider>
+          <StudioErrorBoundary>
+            <ShowThemeToggle.Provider value>
+              <StudioApp />
+            </ShowThemeToggle.Provider>
+          </StudioErrorBoundary>
+        </I18nProvider>
       </IconContext.Provider>
     </StrictMode>,
   ),

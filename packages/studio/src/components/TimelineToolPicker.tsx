@@ -5,6 +5,7 @@ import { Scissors } from "../icons/SystemIcons";
 import { Menu, MenuItem } from "./ui";
 import { cn } from "./ui/cn";
 import { flatIdle } from "./timelineToolbarStyles";
+import { useT } from "../i18n";
 import { keyHint, useStudioKeys } from "../player/components/studioShortcuts";
 
 function SelectIcon() {
@@ -25,19 +26,20 @@ interface ToolRow {
 
 /** One button for the active timeline tool; its menu switches tools or selects clips around the playhead. */
 export function TimelineToolPicker({ showSelectAroundPlayhead = true }) {
+  const t = useT();
   const activeTool = usePlayerStore((s) => s.activeTool);
   const keys = useStudioKeys();
   const store = () => usePlayerStore.getState();
   const rows: ToolRow[] = [
     {
-      label: "Select",
+      label: t("timeline.toolSelect"),
       shortcut: keyHint("selectTool", keys),
       icon: <SelectIcon />,
       active: activeTool === "select",
       run: () => store().setActiveTool("select"),
     },
     {
-      label: "Split",
+      label: t("timeline.toolSplit"),
       shortcut: keyHint("razorTool", keys),
       icon: <Scissors size={16} />,
       active: activeTool === "razor",
@@ -47,14 +49,14 @@ export function TimelineToolPicker({ showSelectAroundPlayhead = true }) {
   if (showSelectAroundPlayhead) {
     rows.push(
       {
-        label: "Select leftward",
+        label: t("timeline.toolSelectLeft"),
         shortcut: keyHint("selectLeftward", keys),
         icon: <ArrowLineLeft size={16} aria-hidden="true" />,
         active: false,
         run: () => store().selectLeftward(),
       },
       {
-        label: "Select rightward",
+        label: t("timeline.toolSelectRight"),
         shortcut: keyHint("selectRightward", keys),
         icon: <ArrowLineRight size={16} aria-hidden="true" />,
         active: false,
@@ -65,11 +67,11 @@ export function TimelineToolPicker({ showSelectAroundPlayhead = true }) {
   const current = rows.find((row) => row.active) ?? rows[0];
   return (
     <Menu
-      aria-label="Timeline tools"
+      aria-label={t("timeline.toolsMenu")}
       trigger={
         <button
           type="button"
-          aria-label={`Timeline tool: ${current.label}`}
+          aria-label={t("timeline.toolActive", { label: current.label })}
           className={cn(flatIdle, "gap-0.5")}
         >
           {current.icon}

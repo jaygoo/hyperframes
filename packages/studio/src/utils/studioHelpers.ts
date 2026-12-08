@@ -8,6 +8,7 @@ import { roundToCenti } from "./rounding";
 import { studioApiFetch } from "./studioApiFetch";
 import { encodeUrlPath } from "@hyperframes/parsers";
 import { keyHint } from "../player/components/studioShortcuts";
+import { translate } from "../i18n";
 
 export interface EditingFile {
   path: string;
@@ -124,10 +125,16 @@ function getHistoryShortcutLabel(action: "undo" | "redo"): string {
 export function historyTooltipLabel(
   action: "undo" | "redo",
   lastAction: string | null | undefined,
+  t: typeof translate = translate,
 ): string {
   const shortcut = getHistoryShortcutLabel(action);
-  const verb = action === "undo" ? "Undo" : "Redo";
-  return lastAction ? `${verb} ${lastAction} (${shortcut})` : `${verb} (${shortcut})`;
+  if (lastAction) {
+    return t(action === "undo" ? "history.undoLabeled" : "history.redoLabeled", {
+      label: lastAction,
+      shortcut,
+    });
+  }
+  return t(action === "undo" ? "history.undoBare" : "history.redoBare", { shortcut });
 }
 
 export type ElementMatchSelection = Pick<

@@ -1,5 +1,6 @@
 import { ArrowSquareOut, Check, Copy } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
+import { translate } from "../i18n";
 import { copyTextToClipboard } from "../utils/clipboard";
 import { FrameyGlyph, type FrameyMood } from "./FrameyGlyph";
 import { Button, cn } from "./ui";
@@ -146,10 +147,12 @@ export function moodOf(p: Progress): FrameyMood {
 }
 
 export function labelOf(p: Progress): string {
-  if (p.opening) return "Opening in the app…";
-  if (p.failed) return "Couldn't open";
-  if (p.route.handoff) return "Open in desktop app";
-  return isWaiting(p) ? "Finish installing" : "Install the desktop app";
+  if (p.opening) return translate("desktop.openingInApp");
+  if (p.failed) return translate("desktop.couldntOpen");
+  if (p.route.handoff) return translate("desktop.openInApp");
+  return isWaiting(p)
+    ? translate("desktop.finishInstalling")
+    : translate("desktop.installDesktopApp");
 }
 
 const boardFirst = (p: Progress) => p.route.context.placement === "storyboard";

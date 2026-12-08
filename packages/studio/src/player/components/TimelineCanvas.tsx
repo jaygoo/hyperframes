@@ -6,12 +6,14 @@ import { RULER_H, CLIP_Y, TRACK_H, PLAYHEAD_HEAD_W, getTimelineRowHeight } from 
 import { getTimelinePlayheadTransform } from "./timelinePlayheadTransform";
 import { TimelineLanes } from "./TimelineLanes";
 import { TimelineGestureOverlay } from "./TimelineGestureOverlay";
+import { useT } from "../../i18n";
 import { useTimelineContext } from "./TimelineProvider";
 
 // A dropped clip's length is unknown until it lands; the preview shows a default.
 const DROP_PREVIEW_SECONDS = 3;
 
 export const TimelineCanvas = memo(function TimelineCanvas() {
+  const t = useT();
   const { state, actions } = useTimelineContext();
   const props = state.canvas;
   const { draggedClip, scrollRef, displayTrackOrder } = props;
@@ -95,7 +97,7 @@ export const TimelineCanvas = memo(function TimelineCanvas() {
             height: TRACK_H - CLIP_Y * 2,
           }}
         >
-          {props.acceptsMediaDrop && "Drop media here"}
+          {props.acceptsMediaDrop && t("timeline.dropMediaHere")}
         </div>
       )}
 

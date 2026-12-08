@@ -23,6 +23,7 @@ import {
 } from "./renderSettings";
 import { GpuEncodingToggle } from "./GpuEncodingToggle";
 import { GifLoopInput, isInvalidGifLoop } from "./GifLoopInput";
+import { useT } from "../../i18n";
 import { trackStudioEvent } from "../../utils/studioTelemetry";
 
 export interface CompositionDimensions {
@@ -290,6 +291,7 @@ function FormatExportButton({
   ffmpegChecking: boolean;
   onRecheckFfmpeg: () => void;
 }) {
+  const t = useT();
   const persisted = getPersistedRenderSettings();
   const [format, setFormat] = useState<"mp4" | "webm" | "mov" | "gif">(persisted.format);
   const [quality, setQuality] = useState<"draft" | "standard" | "high">(persisted.quality);
@@ -405,7 +407,7 @@ function FormatExportButton({
         data-testid="renders-export"
         loading={isRendering}
         disabled={exportBlocked}
-        title={missingFfmpeg ? "Install FFmpeg to export. See the note above." : undefined}
+        title={missingFfmpeg ? t("renders.exportFfmpegTitle") : undefined}
         onClick={() => {
           // loading already disables the button; this guard also stops a
           // double-click in the same frame from enqueueing two renders.
@@ -426,7 +428,7 @@ function FormatExportButton({
         // (AE3), which is exactly what it used to do.
         className="w-full"
       >
-        {isRendering ? "Rendering…" : "Export"}
+        {isRendering ? t("header.exporting") : t("header.export")}
       </Button>
       <RenderDurationNote durationMs={lastRenderDurationMs} isRendering={isRendering} />
     </div>
@@ -450,6 +452,7 @@ export const RenderQueue = memo(function RenderQueue({
   ffmpegChecking,
   onRecheckFfmpeg,
 }: RenderQueueProps) {
+  const t = useT();
   const listRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new jobs are added.
@@ -489,7 +492,7 @@ export const RenderQueue = memo(function RenderQueue({
             <IconButton
               size="sm"
               onClick={onDismissActionError}
-              aria-label="Dismiss error"
+              aria-label={t("renders.dismissError")}
               className="shrink-0"
               icon={
                 <svg
@@ -517,7 +520,7 @@ export const RenderQueue = memo(function RenderQueue({
             <p className="text-step-10 text-danger-ink text-center">{loadError}</p>
             {onRetryLoad && (
               <Button size="sm" variant="secondary" onClick={onRetryLoad}>
-                Retry
+                {t("renders.retry")}
               </Button>
             )}
           </div>
@@ -548,20 +551,22 @@ export const RenderQueue = memo(function RenderQueue({
                 strokeLinejoin="round"
               />
             </svg>
-            <p className="text-step-10 text-text-5 text-center">No renders yet</p>
+            <p className="text-step-10 text-text-5 text-center">{t("renders.noRendersYet")}</p>
           </div>
         ) : (
           <div>
             {completedCount > 0 && (
               <div className="flex items-center justify-between px-3 py-1.5 border-b border-border">
                 <span className="text-step-10 text-text-4">
-                  {jobs.length} render{jobs.length === 1 ? "" : "s"}
+                  {t(jobs.length === 1 ? "renders.jobCount" : "renders.jobCountPlural", {
+                    count: jobs.length,
+                  })}
                 </span>
                 {/* "Hide", not "Clear": files stay on disk (delete is per-row
                     and confirmed); hidden rows don't resurrect on reload. */}
-                <Tooltip label="Hide finished renders from this list (files stay on disk)">
+                <Tooltip label={t("renders.hideFinishedTooltip")}>
                   <Button size="sm" variant="ghost" onClick={onClearCompleted}>
-                    Hide finished
+                    {t("renders.hideFinished")}
                   </Button>
                 </Tooltip>
               </div>

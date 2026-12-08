@@ -19,16 +19,23 @@ git diff --name-only --diff-filter=M origin/main...workbench
 
 ## 触碰的上游文件
 
-| 文件 | 改动 | 原因 | 对应任务 |
-| ---- | ---- | ---- | -------- |
-| 暂无 |      |      |          |
+| 文件                                                        | 改动                        | 原因                                      | 对应任务    |
+| ----------------------------------------------------------- | --------------------------- | ----------------------------------------- | ----------- |
+| `packages/studio/src/components/**`（见本提交 diff）        | 文案改为 `t(...)` 调用      | Studio 中英切换需改挂载点，无法只放新文件 | studio-i18n |
+| `packages/studio/src/hooks/useClipboard.ts`                 | 同上                        | 剪贴板提示文案                            | studio-i18n |
+| `packages/studio/src/main.tsx`                              | 挂载 i18n provider / locale | 入口必须接线                              | studio-i18n |
+| `packages/studio/src/player/components/**`（见本提交 diff） | 快捷键与空状态文案          | 播放器 UI 文案                            | studio-i18n |
+| `packages/studio/src/utils/studioHelpers.ts`                | 文案辅助改为 i18n           | 与组件共用词条                            | studio-i18n |
 
 ## 新增的文件与目录
 
-| 路径                   | 内容           | 对应任务 |
-| ---------------------- | -------------- | -------- |
-| `WORKBENCH_SYNC.md`    | 分支与同步流程 | 01       |
-| `WORKBENCH_CHANGES.md` | 本文件         | 01       |
+| 路径                            | 内容                                 | 对应任务    |
+| ------------------------------- | ------------------------------------ | ----------- |
+| `WORKBENCH_SYNC.md`             | 分支与同步流程                       | 01          |
+| `WORKBENCH_CHANGES.md`          | 本文件                               | 01          |
+| `wiki/`                         | 官方文档中文镜像（含 `_raw` 英文源） | wiki-zh     |
+| `packages/studio/src/i18n/`     | Studio 中英文案与类型                | studio-i18n |
+| `scripts/check-studio-i18n.mjs` | i18n 词条检查脚本                    | studio-i18n |
 
 ## 依赖变更
 

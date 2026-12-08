@@ -2,8 +2,10 @@ import { Eye, Layers } from "../../icons/SystemIcons";
 import type { DomEditSelection } from "./domEditingTypes";
 import { canHideSelections } from "../../utils/timelineInspector";
 import { useTrackDesignInput } from "../../contexts/DesignPanelInputContext";
+import { useT } from "../../i18n";
 
 function FlatEmptyState() {
+  const t = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2.5 px-8 py-10 text-center">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-panel-border-input bg-panel-input text-panel-text-3">
@@ -18,15 +20,17 @@ function FlatEmptyState() {
           <path d="M4 3l6 14 2-6 6-2z" strokeLinejoin="round" />
         </svg>
       </span>
-      <div className="text-[13px] font-semibold text-panel-text-0">Nothing selected</div>
+      <div className="text-[13px] font-semibold text-panel-text-0">
+        {t("empty.nothingSelected")}
+      </div>
       <div className="max-w-[250px] text-[11px] leading-normal text-panel-text-3">
-        Click any element on the canvas to edit it, or drag to select several.
+        {t("empty.hint")}
       </div>
       <div className="mt-2 flex w-full flex-col gap-1.5">
         <span className="flex items-center justify-between rounded-lg border border-panel-border bg-panel-bg px-3 py-2">
           <span className="flex items-center gap-2 text-[11px] text-panel-text-2">
             <span className="text-danger-ink">●</span>
-            Record a gesture
+            {t("empty.recordGesture")}
           </span>
           <span className="rounded-sm border border-panel-border-input px-[5px] py-px font-mono text-[9px] text-panel-text-5">
             R
@@ -35,7 +39,7 @@ function FlatEmptyState() {
         <span className="flex items-center justify-between rounded-lg border border-panel-border bg-panel-bg px-3 py-2">
           <span className="flex items-center gap-2 text-[11px] text-panel-text-2">
             <span className="text-accent-ink">✦</span>
-            Describe a change to the agent
+            {t("empty.describeChange")}
           </span>
           <span className="rounded-sm border border-panel-border-input px-[5px] py-px font-mono text-[9px] text-panel-text-5">
             ⌘K
@@ -69,6 +73,7 @@ function FlatMultiSelectState({
   onHideAllSelected?: () => void;
   onClearSelection?: () => void;
 }) {
+  const t = useT();
   // One predicate for both actions and for the handler's own refusal, so the
   // button and the refusal cannot disagree about what audio is.
   const hasAudio = !canHideSelections(multiSelectedElements);
@@ -81,16 +86,16 @@ function FlatMultiSelectState({
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-semibold text-panel-text-0">
-            {multiSelectCount} elements selected
+            {t("empty.elementsSelected", { count: multiSelectCount })}
           </div>
           <div className="mt-px font-mono text-[10px] text-panel-text-3">
-            shift-click to add or remove
+            {t("empty.shiftClickHint")}
           </div>
         </div>
         <button
           type="button"
           data-flat-multiselect-clear="true"
-          aria-label="Clear selection"
+          aria-label={t("empty.clearSelection")}
           onClick={onClearSelection}
           className="flex h-[26px] w-[26px] shrink-0 items-center justify-center text-panel-text-3"
         >
@@ -149,7 +154,7 @@ function FlatMultiSelectState({
             className="flex h-[34px] flex-1 items-center justify-center gap-2 rounded-lg bg-panel-hover text-[11px] font-semibold text-panel-text-0"
           >
             <Layers size={13} />
-            Group selection
+            {t("empty.groupSelection")}
           </button>
           <button
             type="button"
@@ -162,7 +167,7 @@ function FlatMultiSelectState({
             className="flex h-[34px] items-center gap-1.5 rounded-lg border border-panel-border-input bg-panel-input px-3 text-[11px] font-medium text-panel-text-2"
           >
             <Eye size={13} />
-            Hide all
+            {t("empty.hideAll")}
           </button>
         </div>
       )}

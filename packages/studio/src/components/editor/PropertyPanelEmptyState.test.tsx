@@ -4,6 +4,8 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PropertyPanelEmptyState } from "./PropertyPanelEmptyState";
+import { I18nProvider } from "../../i18n";
+import { en } from "../../i18n/messages/en";
 import type { DomEditSelection } from "./domEditingTypes";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -17,7 +19,7 @@ function renderInto(node: React.ReactElement) {
   document.body.append(host);
   const root = createRoot(host);
   act(() => {
-    root.render(node);
+    root.render(<I18nProvider>{node}</I18nProvider>);
   });
   return { host, root };
 }
@@ -25,9 +27,9 @@ function renderInto(node: React.ReactElement) {
 describe("PropertyPanelEmptyState — flat empty", () => {
   it("shows the cursor glyph, headline, and the two shortcut rows", () => {
     const { host, root } = renderInto(<PropertyPanelEmptyState flat multiSelectCount={0} />);
-    expect(host.textContent).toContain("Nothing selected");
-    expect(host.textContent).toContain("Record a gesture");
-    expect(host.textContent).toContain("Describe a change to the agent");
+    expect(host.textContent).toContain(en["empty.nothingSelected"]);
+    expect(host.textContent).toContain(en["empty.recordGesture"]);
+    expect(host.textContent).toContain(en["empty.describeChange"]);
     act(() => root.unmount());
   });
 });
@@ -52,7 +54,7 @@ describe("PropertyPanelEmptyState — flat multi-select", () => {
         onClearSelection={onClearSelection}
       />,
     );
-    expect(host.textContent).toContain("2 elements selected");
+    expect(host.textContent).toContain(en["empty.elementsSelected"].replace("{count}", "2"));
     expect(host.textContent).toContain("Mono Label");
     expect(host.textContent).toContain("S2 Chart");
 
@@ -100,7 +102,7 @@ describe("PropertyPanelEmptyState — flat multi-select", () => {
     // timeline owns that write as a mute.
     expect(host.querySelector('[data-flat-multiselect-hide-all="true"]')).toBeNull();
     // The list still names what is selected; only the actions go.
-    expect(host.textContent).toContain("2 elements selected");
+    expect(host.textContent).toContain(en["empty.elementsSelected"].replace("{count}", "2"));
     act(() => root.unmount());
   });
 

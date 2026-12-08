@@ -10,12 +10,13 @@ import {
   type CopyFeedback,
   getCategory,
   basename,
-  CATEGORY_LABELS,
   FILTER_ORDER,
 } from "./assetHelpers";
 import { AudioRow } from "./AudioRow";
 import { GlobalAssetsView } from "./GlobalAssetsView";
 import { AssetCard, FontRow } from "./AssetCard";
+import { useT } from "../../i18n";
+import type { MessageKey } from "../../i18n/types";
 import { studioApiFetch } from "../../utils/studioApiFetch";
 
 interface AssetsTabProps {
@@ -102,7 +103,15 @@ export function deriveUsedPaths(elements: Array<{ src?: string }>): Set<string> 
 
 /** Import trigger. An import is an await, so the button owns the pending state
  *  instead of leaving the author clicking a control that looks idle. */
-function ImportButton({ importing, onClick }: { importing: boolean; onClick: () => void }) {
+function ImportButton({
+  importing,
+  onClick,
+  t,
+}: {
+  importing: boolean;
+  onClick: () => void;
+  t: (key: MessageKey, vars?: { count?: number; query?: string }) => string;
+}) {
   return (
     <button
       onClick={onClick}
@@ -139,7 +148,7 @@ function ImportButton({ importing, onClick }: { importing: boolean; onClick: () 
           <path d="M12 5v14M5 12h14" />
         </svg>
       )}
-      {importing ? "Importing…" : "Import media"}
+      {importing ? t("assets.importing") : t("assets.importMedia")}
     </button>
   );
 }
@@ -149,22 +158,24 @@ function ImportButton({ importing, onClick }: { importing: boolean; onClick: () 
 function EmptyState({
   searchQuery,
   onClearSearch,
+  t,
 }: {
   searchQuery: string;
   onClearSearch: () => void;
+  t: (key: MessageKey, vars?: { count?: number; query?: string }) => string;
 }) {
   if (searchQuery) {
     return (
       <div className="flex flex-col items-center justify-center h-full px-4 gap-2">
         <p className="text-[11px] text-neutral-500 text-center">
-          No assets match &ldquo;{searchQuery}&rdquo;
+          {t("assets.noMatch", { query: searchQuery })}
         </p>
         <button
           type="button"
           onClick={onClearSearch}
           className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-panel-input text-panel-text-3 hover:text-panel-text-1 active:scale-[0.98] transition-colors"
         >
-          Clear search
+          {t("assets.clearSearch")}
         </button>
       </div>
     );
@@ -188,9 +199,13 @@ function EmptyState({
         <polyline points="17 8 12 3 7 8" strokeLinecap="round" strokeLinejoin="round" />
         <line x1="12" y1="3" x2="12" y2="15" strokeLinecap="round" />
       </svg>
-      <p className="text-[10px] text-neutral-600 text-center">Drop media files here</p>
+      <p className="text-[10px] text-neutral-600 text-center">{t("assets.dropFilesHere")}</p>
     </div>
   );
+}
+
+function categoryLabel(t: (key: MessageKey) => string, cat: MediaCategory): string {
+  return t(`assets.category.${cat}` as MessageKey);
 }
 
 export const AssetsTab = memo(function AssetsTab({
@@ -201,6 +216,7 @@ export const AssetsTab = memo(function AssetsTab({
   onRename,
   onAddAssetToTimeline,
 }: AssetsTabProps) {
+  const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedback>(null);
@@ -354,14 +370,18 @@ export const AssetsTab = memo(function AssetsTab({
                   : "text-panel-text-3 hover:text-panel-text-1"
               }`}
             >
-              {m === "local" ? "This project" : "All projects"}
+              {m === "local" ? t("assets.thisProject") : t("assets.allProjects")}
             </button>
           ))}
         </div>
         {/* Import */}
         {onImport && (
           <>
-            <ImportButton importing={importing} onClick={() => fileInputRef.current?.click()} />
+            <ImportButton
+              importing={importing}
+              t={t}
+              onClick={() => fileInputRef.current?.click()}
+            />
             <input
               ref={fileInputRef}
               type="file"
@@ -383,8 +403,8 @@ export const AssetsTab = memo(function AssetsTab({
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search assets..."
-            aria-label="Search assets"
+            placeholder={t("assets.searchPlaceholder")}
+            aria-label={t("assets.searchAria")}
             className="mb-2"
           />
         )}
@@ -401,7 +421,7 @@ export const AssetsTab = memo(function AssetsTab({
                   : "bg-panel-input text-panel-text-3 hover:text-panel-text-1"
               }`}
             >
-              All {counts.all}
+              {t("assets.filterAll", { count: counts.all })}
             </button>
             {FILTER_ORDER.map((cat) =>
               counts[cat] > 0 ? (
@@ -415,7 +435,7 @@ export const AssetsTab = memo(function AssetsTab({
                       : "bg-panel-input text-panel-text-3 hover:text-panel-text-1"
                   }`}
                 >
-                  {CATEGORY_LABELS[cat]} {counts[cat]}
+                  {categoryLabel(t, cat)} {counts[cat]}
                 </button>
               ) : null,
             )}
@@ -430,7 +450,7 @@ export const AssetsTab = memo(function AssetsTab({
                       : "bg-panel-input text-panel-text-3 hover:text-panel-text-1"
                   }`}
                 >
-                  In use {usageCounts.used}
+                  {t("assets.inUse", { count: usageCounts.used })}
                 </button>
                 <button
                   onClick={() => setUsageFilter(usageFilter === "unused" ? "all" : "unused")}
@@ -440,7 +460,7 @@ export const AssetsTab = memo(function AssetsTab({
                       : "bg-panel-input text-panel-text-3 hover:text-panel-text-1"
                   }`}
                 >
-                  Unused {usageCounts.unused}
+                  {t("assets.unused", { count: usageCounts.unused })}
                 </button>
               </>
             )}
@@ -452,14 +472,14 @@ export const AssetsTab = memo(function AssetsTab({
         {viewMode === "global" ? (
           <GlobalAssetsView searchQuery={searchQuery} />
         ) : mediaAssets.length === 0 ? (
-          <EmptyState searchQuery={searchQuery} onClearSearch={() => setSearchQuery("")} />
+          <EmptyState searchQuery={searchQuery} t={t} onClearSearch={() => setSearchQuery("")} />
         ) : (
           visibleCategories.map((cat) => (
             <div key={cat} className="mb-1">
               {activeFilter === "all" && (
                 <div className="flex items-center gap-2 px-4 py-2 border-t border-panel-border">
                   <h3 className="text-[12px] font-semibold text-panel-text-1">
-                    {CATEGORY_LABELS[cat]}
+                    {categoryLabel(t, cat)}
                   </h3>
                   <span className="text-[11px] text-panel-text-5">{categorized[cat].length}</span>
                 </div>

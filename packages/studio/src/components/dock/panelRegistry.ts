@@ -1,4 +1,5 @@
 import type { Direction } from "dockview-react";
+import { translate } from "../../i18n";
 
 export const PANEL_IDS = [
   "preview",
@@ -27,38 +28,94 @@ export interface PanelDefinition {
   keepMounted?: true;
 }
 
+/**
+ * 面板定义。`title` 用 getter 取值，调用方（dockLayout、Dock、DockStripActions）
+ * 写法不变，但会随界面语言给出对应文案。
+ */
 export const PANEL_DEFINITIONS = {
   preview: {
-    title: "Preview",
+    get title() {
+      return translate("panel.preview");
+    },
     zone: "center",
     reopen: { near: "timeline", direction: "above" },
     keepMounted: true,
   },
   timeline: {
-    title: "Timeline",
+    get title() {
+      return translate("panel.timeline");
+    },
     zone: "center",
     reopen: { near: "preview", direction: "below" },
     keepMounted: true,
   },
   compositions: {
-    title: "Compositions",
+    get title() {
+      return translate("panel.compositions");
+    },
     zone: "left",
     reopen: { near: "preview", direction: "left" },
   },
-  assets: { title: "Assets", zone: "left", reopen: { near: "compositions", direction: "within" } },
-  code: { title: "Code", zone: "left", reopen: { near: "compositions", direction: "within" } },
-  catalog: {
-    title: "Catalog",
+  assets: {
+    get title() {
+      return translate("panel.assets");
+    },
     zone: "left",
     reopen: { near: "compositions", direction: "within" },
   },
-  design: { title: "Design", zone: "right", reopen: { near: "preview", direction: "right" } },
-  layers: { title: "Layers", zone: "right", reopen: { near: "design", direction: "within" } },
-  renders: { title: "Renders", zone: "right", reopen: { near: "design", direction: "within" } },
-  variables: { title: "Variables", zone: "right", reopen: { near: "design", direction: "within" } },
-  slideshow: { title: "Slideshow", zone: "right", reopen: { near: "design", direction: "within" } },
+  code: {
+    get title() {
+      return translate("panel.code");
+    },
+    zone: "left",
+    reopen: { near: "compositions", direction: "within" },
+  },
+  catalog: {
+    get title() {
+      return translate("panel.catalog");
+    },
+    zone: "left",
+    reopen: { near: "compositions", direction: "within" },
+  },
+  design: {
+    get title() {
+      return translate("panel.design");
+    },
+    zone: "right",
+    reopen: { near: "preview", direction: "right" },
+  },
+  layers: {
+    get title() {
+      return translate("panel.layers");
+    },
+    zone: "right",
+    reopen: { near: "design", direction: "within" },
+  },
+  renders: {
+    get title() {
+      return translate("panel.renders");
+    },
+    zone: "right",
+    reopen: { near: "design", direction: "within" },
+  },
+  variables: {
+    get title() {
+      return translate("panel.variables");
+    },
+    zone: "right",
+    reopen: { near: "design", direction: "within" },
+  },
+  slideshow: {
+    get title() {
+      return translate("panel.slideshow");
+    },
+    zone: "right",
+    reopen: { near: "design", direction: "within" },
+  },
   motionBlur: {
-    title: "Blur",
+    get title() {
+      return translate("panel.motionBlur");
+    },
     zone: "right",
     reopen: { near: "design", direction: "within" },
   },

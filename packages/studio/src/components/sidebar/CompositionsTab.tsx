@@ -18,6 +18,7 @@ import { usePlayerStore } from "../../player/store/playerStore";
 import { thumbnailRevisionOf } from "../../player/store/thumbnailSlice";
 import { encodePreviewPath } from "../../player/components/thumbnailUtils";
 import { TIMELINE_COMPOSITION_MIME } from "../../utils/timelineCompositionDrop";
+import { useT } from "../../i18n";
 import { Tooltip } from "../ui/Tooltip";
 
 interface CompositionsTabProps {
@@ -175,6 +176,7 @@ function CompCard({
   contentRevision: number;
   previewBooted: boolean;
 }) {
+  const t = useT();
   const [hovered, setHovered] = useState(false);
   const [stageSize, setStageSize] = useState(DEFAULT_PREVIEW_STAGE);
   const [livePreviewLoaded, setLivePreviewLoaded] = useState(false);
@@ -257,7 +259,7 @@ function CompCard({
       role="button"
       tabIndex={0}
       draggable
-      aria-label={`Open composition ${name}`}
+      aria-label={t("composition.open", { name })}
       aria-pressed={isActive}
       onDragStart={(event) => {
         draggedRef.current = true;
@@ -295,7 +297,7 @@ function CompCard({
       >
         {thumbnailFailed ? (
           <div className="absolute inset-0 flex items-center justify-center px-1 text-center text-[8px] leading-tight text-neutral-600">
-            Preview unavailable
+            {t("composition.previewUnavailable")}
           </div>
         ) : !frameUrl ? null : (
           <img
@@ -323,7 +325,7 @@ function CompCard({
               transform: `scale(${previewScale})`,
             }}
             onLoad={() => setLivePreviewLoaded(true)}
-            title={`${name} preview`}
+            title={t("composition.previewTitle", { name })}
             tabIndex={-1}
           />
         )}
@@ -336,11 +338,11 @@ function CompCard({
           <span className="text-[11px] font-medium text-neutral-300 truncate">{name}</span>
           {isRoot && (
             <span
-              aria-label="Root composition: opens automatically on load"
-              title="Root composition: opens automatically on load"
+              aria-label={t("composition.rootOnLoad")}
+              title={t("composition.rootOnLoad")}
               className="flex-shrink-0 rounded-full bg-neutral-700/60 px-1.5 py-px text-[8px] font-bold uppercase tracking-wide text-neutral-300"
             >
-              Root
+              {t("composition.rootBadge")}
             </span>
           )}
           {lintInfo && lintInfo.count > 0 && (
@@ -369,10 +371,14 @@ function CompCard({
         </button>
       )}
       {onRender && (
-        <Tooltip label={isRendering ? "A render is already in progress" : `Render ${name}`}>
+        <Tooltip
+          label={isRendering ? t("composition.renderBusy") : t("composition.render", { name })}
+        >
           <button
             type="button"
-            aria-label={isRendering ? "A render is already in progress" : `Render ${name}`}
+            aria-label={
+              isRendering ? t("composition.renderBusy") : t("composition.render", { name })
+            }
             disabled={isRendering}
             onClick={(e) => {
               e.stopPropagation();

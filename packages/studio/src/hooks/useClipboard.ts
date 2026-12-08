@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import type { TimelineElement } from "../player";
 import { usePlayerStore } from "../player";
 import { toAuthoredStart } from "../player/store/timelineElement";
+import { translate } from "../i18n";
 import type { DomEditSelection } from "../components/editor/domEditing";
 import {
   type ClipboardPayload,
@@ -126,7 +127,7 @@ function copyFound<T>(
 ): Promise<ClipboardPayload> | null {
   if (found instanceof Promise)
     return found.then((target) => {
-      if (target === null) throw new Error("Nothing selected to copy.");
+      if (target === null) throw new Error(translate("error.nothingSelectedToCopy"));
       if (refusal(target)) throw new Error(target.refused);
       return copy(target);
     });
@@ -350,7 +351,7 @@ export function useClipboard({
     if (usePlayerStore.getState().selectedElementId) pending = copyTimelineSelection();
     else if (domSelection) pending = copyDomSelection(domSelection);
     else {
-      showToast("Nothing selected to copy.", "info");
+      showToast(translate("toast.nothingSelectedToCopy"), "info");
       return null;
     }
     if (!pending) return null;

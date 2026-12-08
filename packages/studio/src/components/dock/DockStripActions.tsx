@@ -3,6 +3,7 @@ import { CornersIn, CornersOut, DotsThree, X } from "@phosphor-icons/react";
 import type { IDockviewHeaderActionsProps } from "dockview-react";
 import { IconButton, Menu, MenuCheckboxItem, MenuItem, MenuSeparator } from "../ui";
 import { useDockLayoutStore } from "./dockLayoutStore";
+import { useT } from "../../i18n";
 import { PANEL_DEFINITIONS, isPanelId, panelsInZone } from "./panelRegistry";
 
 /** Panel menu, maximise and close group, drawn on the active group's strip only. */
@@ -12,6 +13,7 @@ export function DockStripActions({
   panels,
   isGroupActive,
 }: IDockviewHeaderActionsProps) {
+  const t = useT();
   const subscribe = useCallback(
     (onChange: () => void) => {
       const subscription = containerApi.onDidMaximizedGroupChange(onChange);
@@ -31,8 +33,10 @@ export function DockStripActions({
     <div className="hf-dock-strip-actions">
       <Menu
         align="end"
-        aria-label="Panel menu"
-        trigger={<IconButton size="sm" aria-label="Panel menu" icon={<DotsThree size={16} />} />}
+        aria-label={t("dock.panelMenu")}
+        trigger={
+          <IconButton size="sm" aria-label={t("dock.panelMenu")} icon={<DotsThree size={16} />} />
+        }
       >
         {menuPanels.map((id) => (
           <MenuCheckboxItem
@@ -44,17 +48,17 @@ export function DockStripActions({
           </MenuCheckboxItem>
         ))}
         <MenuSeparator />
-        <MenuItem onClick={resetLayout}>Reset layout</MenuItem>
+        <MenuItem onClick={resetLayout}>{t("dock.resetLayout")}</MenuItem>
       </Menu>
       <IconButton
         size="sm"
-        aria-label={maximized ? "Restore panel" : "Maximize panel"}
+        aria-label={maximized ? t("dock.restorePanel") : t("dock.maximizePanel")}
         icon={maximized ? <CornersIn size={16} /> : <CornersOut size={16} />}
         onClick={() => (maximized ? api.exitMaximized() : api.maximize())}
       />
       <IconButton
         size="sm"
-        aria-label="Close group"
+        aria-label={t("dock.closeGroup")}
         icon={<X size={16} />}
         onClick={() => api.close()}
       />
