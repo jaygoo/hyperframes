@@ -5,8 +5,9 @@
 ## 当前状态
 
 - 二开起点：官方 `main` 的 `93309f35c`，版本 0.9.90。
-- 远端只有一个：`origin` 指向官方仓库，只用于拉取。它的推送地址已被改成无效值，防止误推到官方仓库。
-- 还没有自己的远端仓库，`workbench` 分支只存在于本机。**在建好远端之前，本机磁盘是唯一副本。**
+- `origin` 指向官方仓库 `heygen-com/hyperframes`，只用于拉取；推送地址已设为无效值，防止误推官方。
+- 自有远端：`fork` → `git@github.com:jaygoo/hyperframes.git`，用于推送 `workbench`（以及需要时同步 `main`）。
+- `workbench` 上的本地中文文档镜像在 `wiki/`（不替代上游 `docs/`）。
 
 ## 分支
 
